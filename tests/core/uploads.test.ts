@@ -1,6 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
 import { toFormData, mimeFromFilename } from '../../src/core/uploads.js';
 
+// Hoisted by Vitest for the whole file: no test reads the real filesystem.
+vi.mock('node:fs/promises', () => ({
+  readFile: vi.fn().mockResolvedValue(Buffer.from('file contents')),
+}));
+
 // ---------------------------------------------------------------------------
 // mimeFromFilename
 // ---------------------------------------------------------------------------
@@ -157,12 +162,7 @@ describe('toFormData', () => {
   });
 
   it('reads file path as string input', async () => {
-    // Mock readFile to avoid actual filesystem access
-    const { readFile } = await import('node:fs/promises');
-    vi.mock('node:fs/promises', () => ({
-      readFile: vi.fn().mockResolvedValue(Buffer.from('file contents')),
-    }));
-
+    // node:fs/promises is mocked at the top of the file: no filesystem access.
     const fd = await toFormData('file', '/path/to/file.txt', { filename: 'file.txt' });
     expect(fd).toBeInstanceOf(FormData);
     expect(fd.has('file')).toBe(true);
